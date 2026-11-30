@@ -316,11 +316,11 @@
                       url = "http://calculon.home/rss";
                       icon = "https://cdn.jsdelivr.net/gh/selfhst/icons/svg/freshrss.svg";
                     }
-                    # {
-                    #   title = "Grafana";
-                    #   url = "http://calculon.home/grafana";
-                    #   icon = "https://cdn.jsdelivr.net/gh/selfhst/icons/svg/grafana.svg";
-                    # }
+                    {
+                      title = "Grafana";
+                      url = "http://calculon.home/grafana/";
+                      icon = "https://cdn.jsdelivr.net/gh/selfhst/icons/svg/grafana.svg";
+                    }
                   ];
                 }
               ];

@@ -18,7 +18,7 @@
     ./sonarr.nix
 
     # Media libraries and playback
-    # ./audiobookshelf.nix
+    ./audiobookshelf.nix
     # ./calibre-web.nix
     ./navidrome.nix
     ./plex.nix
@@ -34,6 +34,7 @@
     # ./cardmystic-platform.nix
 
     # Monitoring and remote access
+    ./monitoring.nix
     ./notifiarr.nix
     ./rustdesk-server.nix
   ];

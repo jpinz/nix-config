@@ -8,8 +8,8 @@
   virtualisation.oci-containers = {
     backend = "podman";
     containers.tunarr = {
-      # Tunarr v1.3.13, pinned for reproducible deployments.
-      image = "docker.io/chrisbenincasa/tunarr@sha256:572e5fb71164aa846610de0e903abe17d43d27d82fb55e3d5565b44d311543ea";
+      # Tunarr, using the latest tag for development purposes.
+      image = "docker.io/chrisbenincasa/tunarr:latest";
       autoStart = true;
 
       environment = {

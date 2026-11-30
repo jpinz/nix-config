@@ -6,6 +6,7 @@
 
     secrets = {
       cloudflare_tunnel_token.restartUnits = [ "cloudflared-audiobookshelf.service" ];
+      calculon_mqtt_password.restartUnits = [ "calculon-power-mqtt.service" ];
       doplarr_env = { };
       freshrss_404media_token = { };
       freshrss_password = {

@@ -10,8 +10,8 @@
 
     containers = {
       profilarr = {
-        # Profilarr v2.2.0, pinned for reproducible deployments.
-        image = "ghcr.io/dictionarry-hub/profilarr@sha256:ddcdd0f340043c2ec0a85ca74b9a6be9be42b1c0288c75fc36a26a43f695860b";
+        # Profilarr v2.3.1, pinned for reproducible deployments.
+        image = "ghcr.io/dictionarry-hub/profilarr@sha256:352e42dec74ecfd68d13bb198fbc6d9346e3a8c55003026e1814e59319a2176d";
         autoStart = true;
         dependsOn = [ "profilarr-parser" ];
 
@@ -35,8 +35,8 @@
       };
 
       profilarr-parser = {
-        # Parser v2.2.0, built from the same revision as Profilarr above.
-        image = "ghcr.io/dictionarry-hub/profilarr-parser@sha256:3cd3f8c4979ee66304a518462cc6c5b59825bae6b25e7dfa51b30178b9265df7";
+        # Parser v2.3.1, built from the same revision as Profilarr above.
+        image = "ghcr.io/dictionarry-hub/profilarr-parser@sha256:234084df7037e76b98c66f5ab220dc0d10ef8f34145ded57b9af257f057bdda6";
         autoStart = true;
         extraOptions = [ "--network=host" ];
       };

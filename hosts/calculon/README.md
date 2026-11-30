@@ -68,10 +68,11 @@ be opened using their path rather than their application port.
 | Doplarr | Discord only | Discord requests routed to Sonarr and Radarr |
 | Plex | `:32400/web` | Media streaming and transcoding |
 | Tracearr | `:8181` | Plex monitoring, history, and access management |
+| RomM | `:8085` | ROM library, metadata, and in-browser emulation |
 | Navidrome | `/navidrome` | Music streaming from `/mnt/data/music` |
 | Audiobookshelf | `/audiobookshelf` or `:8888` | Audiobook streaming |
+| Calibre-Web | `/calibre` or `:8083` | Ebook library browsing, uploads, and conversion |
 | Shelfmark | `/shelfmark` or `:8084` | Ebook acquisition into `/mnt/data/ebooks` |
-| Copyparty | `/copyparty` | Authenticated web access to `/mnt/data` |
 | Samba | `\\calculon\data`, `\\calculon\downloads` | LAN file shares for `julian` |
 | Homebox | `:7745` | Home inventory |
 | Notifiarr | `/notifiarr` | Media-stack monitoring and Discord integration |
@@ -79,8 +80,48 @@ be opened using their path rather than their application port.
 
 <!-- markdownlint-enable MD013 -->
 
-Calibre-Web and the Grafana/OpenTelemetry stack have configuration files in the
-repository but are not currently imported and therefore are not enabled.
+## Monitoring
+
+Grafana is available at `http://calculon.home/grafana/` after rebuilding
+Calculon. Git flakes exclude untracked files, so add the new monitoring module
+to the Git index before rebuilding:
+
+```bash
+git add -N hosts/calculon/services/monitoring.nix hosts/calculon/services/monitoring-dashboards.nix hosts/calculon/services/power-mqtt.py
+sudo nixos-rebuild switch --flake .#calculon
+```
+
+The rebuild also applies any other pending Calculon configuration changes.
+The initial username is `admin`; retrieve the generated password on
+the host with `sudo cat /var/lib/grafana/admin-password`. Change it after the
+first login. The password file retains the initial password after a change;
+Grafana's database stores the current password. Keep the separately generated
+`/var/lib/grafana/secret-key` with backups of the Grafana database.
+
+The provisioned Calculon Overview dashboard shows CPU and GPU power, host
+utilization, memory, filesystems, network traffic, service resource usage, and
+exporter health. Separate hardware and service dashboards show more detail,
+including service journal logs. Prometheus also collects NVIDIA, SMART, ZFS,
+systemd service, container, and Caddy metrics for 30 days. SMART polling every
+five minutes may wake sleeping drives.
+
+Grafana Explore can query systemd journal logs in the Loki datasource, for
+example `{job="systemd-journal", unit="sonarr.service"}`. Loki retains logs
+for seven days. Logs can contain sensitive application data; Grafana access
+allows users to read them. Monitoring services bind to loopback, and Grafana is
+exposed through the existing LAN/Tailscale Caddy route over HTTP.
+
+CPU package power is derived from the kernel energy counter and GPU power from
+the NVIDIA driver. They do not measure total wall power or PSU losses. Measuring
+the rest of the machine requires a separate wall-power meter. Service metrics
+and logs do not include every application's internal statistics; those require
+application-specific exporters and credentials.
+
+Calculon publishes CPU package and GPU power to Home Assistant's MQTT broker at
+`192.168.1.233:1883` using the `calculon` broker login. MQTT discovery creates
+power sensors, which become unavailable if readings stop. Set the broker login's
+password in the `calculon_mqtt_password` SOPS secret before rebuilding. The MQTT
+connection uses unencrypted LAN traffic.
 
 ## Required Secrets
 
@@ -244,7 +285,82 @@ does not declare its remote ingress policy.
   rebuild if public registration is no longer wanted.
 - Tracearr: create the owner account, then connect Plex using
   `http://host.containers.internal:32400` as the server URL.
-- Copyparty: verify both configured accounts can access `/data`.
+
+### Calibre-Web
+
+Open <http://calculon.home/calibre> after rebuilding. Sign in with Calibre-Web's
+initial `admin` / `admin123` credentials and change the password immediately.
+
+The configuration creates a managed Calibre library at
+`/mnt/data/ebooks/calibre-web`, with group access for `services`. Before
+Calibre-Web starts, `calibre-library-init.service` uses `calibredb` to create a
+valid empty `metadata.db` only if one does not already exist. Existing
+databases are preserved. The service waits for the library filesystem to mount.
+
+Upload books through Calibre-Web or import them using Calibre tools; copying
+ebook files into the directory alone does not add them to the database.
+Existing ebooks elsewhere under `/mnt/data/ebooks` are not moved or imported
+automatically. Back up the entire managed library together with Calibre-Web's
+application state under `/var/lib/calibre-web`.
+
+The shared package overlay temporarily patches a `pyopenjtalk-plus` test to
+accept Cython's alternative `TypeError` wording. This dependency is pulled in
+by Calibre's Piper text-to-speech support; its full test suite remains enabled.
+Remove the workaround in `overlays/default.nix` once the pinned upstream package
+accepts both messages.
+
+The overlay also ensures Calibre's Speech Dispatcher dependency has a native
+Python 3.14 interpreter and explicitly enables its Python bindings, which would
+otherwise be silently omitted under `strictDeps`.
+
+### RomM
+
+After rebuilding, open <http://calculon.home:8085> and complete the setup
+wizard to create the first administrator. RomM runs in Podman with a dedicated
+MariaDB container; the database has no published host port. RomM's web port is
+published directly, not through Caddy. Keep it on private networking and do not
+forward port `8085` from the router.
+
+The library root is `/mnt/data/roms`, mounted at `/romm/library`. Use RomM's
+default layout (the repeated `roms` directory is intentional):
+
+```text
+/mnt/data/roms/roms/snes/game.sfc
+/mnt/data/roms/roms/psx/game.chd
+/mnt/data/roms/bios/psx/scph1001.bin
+```
+
+Add your own legally obtained games and any required firmware using platform
+folder names from the [RomM folder structure guide](https://docs.romm.app/latest/getting-started/folder-structure/),
+then scan the library from the web interface. The shared `services` group has
+access to the library directories.
+
+On first start, `romm-init.service` generates the database passwords and
+authentication key under `/var/lib/romm/secrets`. The directory is root-only
+and its environment files have mode `0600`; no credentials enter Git or the
+Nix store. These files are reused on subsequent starts. Do not delete them or
+change database passwords only in the environment files: an initialized
+MariaDB database retains its existing passwords.
+
+Hasheous metadata lookup is enabled without credentials. To configure additional
+providers, add their environment variables to
+`/var/lib/romm/secrets/romm.env` using `sudoedit`, preserving `DB_PASSWD` and
+`ROMM_AUTH_SECRET_KEY`, then restart RomM:
+
+```bash
+sudo systemctl restart podman-romm.service
+```
+
+See the [metadata provider guide](https://docs.romm.app/latest/getting-started/metadata-providers/)
+for available providers and credentials.
+
+Back up the library, all of `/var/lib/romm` (secrets, uploaded saves/states in
+`assets`, and application settings in `config`), and the Podman named volumes
+`romm-mysql`, `romm-resources`, and `romm-redis-data`. Use a MariaDB dump or stop
+both `podman-romm.service` and `podman-romm-db.service` before copying database
+files. Restore credentials together with the matching database. Image updates
+are declared in [services/romm.nix](./services/romm.nix); back up before changing
+RomM versions or the MariaDB release series.
 
 ## Rebuilding
 

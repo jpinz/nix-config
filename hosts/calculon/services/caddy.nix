@@ -114,6 +114,12 @@
         reverse_proxy 127.0.0.1:5454
       }
 
+      redir /grafana /grafana/ 308
+
+      handle /grafana/* {
+        reverse_proxy 127.0.0.1:3000
+      }
+
       respond "ok" 200
     '';
 

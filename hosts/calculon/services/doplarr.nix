@@ -21,7 +21,7 @@ let
     [backends.config.Radarr]
     url = "http://127.0.0.1:7878/radarr"
     api_key = "''${RADARR_API_KEY}"
-    quality_profile = "1080p Balanced"
+    quality_profile = "1080p Compact"
     monitor_type = "movieOnly"
     minimum_availability = "announced"
 
@@ -32,7 +32,7 @@ let
     [backends.config.Sonarr]
     url = "http://127.0.0.1:8989/sonarr"
     api_key = "''${SONARR_API_KEY}"
-    quality_profile = "1080p Balanced"
+    quality_profile = "1080p Compact"
     season_folders = true
     rootfolder = "/mnt/data/tv"
 
@@ -43,7 +43,7 @@ let
     [backends.config.Sonarr]
     url = "http://127.0.0.1:8990/sonarr-anime"
     api_key = "''${SONARR_ANIME_API_KEY}"
-    quality_profile = "1080p Balanced"
+    quality_profile = "1080p Compact"
     series_type = "anime"
     season_folders = true
     rootfolder = "/mnt/data/anime"

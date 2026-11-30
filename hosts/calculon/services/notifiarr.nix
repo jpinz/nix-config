@@ -31,10 +31,10 @@
   virtualisation.oci-containers = {
     backend = "podman";
     containers.notifiarr = {
-      # golift/notifiarr 0.9.5 — pinned by digest for reproducibility.
+      # golift/notifiarr 0.10.0 — pinned by digest for reproducibility.
       # To update: change the version comment and replace the digest with the
       # new linux/amd64 manifest digest from docker.io/golift/notifiarr.
-      image = "docker.io/golift/notifiarr@sha256:32aeeebb2bfeac4bf6252cecb40adc3d0100e838cc8f15e7e018e297f5cede03";
+      image = "docker.io/golift/notifiarr@sha256:5bb48ba6583bbfa8e364d7b25c8d610bda32d3c996d3f7992a4f71d08f645079";
       hostname = "calculon";
       autoStart = true;
 
