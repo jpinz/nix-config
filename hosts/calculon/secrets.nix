@@ -27,6 +27,10 @@
         mode = "0400";
         restartUnits = [ "sabnzbd.service" ];
       };
+      teslamate_env.restartUnits = [
+        "postgresql-setup.service"
+        "teslamate.service"
+      ];
     };
 
     templates."freshrss-subscriptions.opml" = {

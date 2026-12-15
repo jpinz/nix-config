@@ -65,6 +65,7 @@
     };
 
     hermes-agent.url = "github:NousResearch/hermes-agent";
+    teslamate.url = "github:teslamate-org/teslamate/main";
   };
 
   outputs =

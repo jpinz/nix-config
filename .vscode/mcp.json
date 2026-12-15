@@ -1,0 +1,29 @@
+{
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "grafana-service-account-token",
+      "description": "Grafana service account token",
+      "password": true
+    }
+  ],
+  "servers": {
+    "grafana": {
+      "type": "stdio",
+      "command": "nix",
+      "args": [
+        "shell",
+        ".#nixosConfigurations.calculon.pkgs.mcp-grafana",
+        "--command",
+        "mcp-grafana",
+        "--disable-write",
+        "--usage-stats=disabled"
+      ],
+      "cwd": "${workspaceFolder}",
+      "env": {
+        "GRAFANA_URL": "http://calculon.home/grafana/",
+        "GRAFANA_SERVICE_ACCOUNT_TOKEN": "${input:grafana-service-account-token}"
+      }
+    }
+  }
+}

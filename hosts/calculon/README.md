@@ -75,6 +75,7 @@ be opened using their path rather than their application port.
 | Shelfmark | `/shelfmark` or `:8084` | Ebook acquisition into `/mnt/data/ebooks` |
 | Samba | `\\calculon\data`, `\\calculon\downloads` | LAN file shares for `julian` |
 | Homebox | `:7745` | Home inventory |
+| TeslaMate | SSH tunnel (see below) | Tesla driving and charging history |
 | Notifiarr | `/notifiarr` | Media-stack monitoring and Discord integration |
 | RustDesk Server | RustDesk protocol ports | Private remote-desktop rendezvous and relay |
 
@@ -111,6 +112,13 @@ for seven days. Logs can contain sensitive application data; Grafana access
 allows users to read them. Monitoring services bind to loopback, and Grafana is
 exposed through the existing LAN/Tailscale Caddy route over HTTP.
 
+The VS Code workspace includes a read-only Grafana MCP server. Create a Grafana
+service account with the Viewer role and generate a token, then start `grafana`
+from **MCP: List Servers** and enter the token in the password prompt. The token
+is stored by VS Code, not in this repository. Requests to Grafana use the
+existing HTTP route, so the token and query results are not encrypted on the
+network; use a trusted network or Tailscale connection.
+
 CPU package power is derived from the kernel energy counter and GPU power from
 the NVIDIA driver. They do not measure total wall power or PSU losses. Measuring
 the rest of the machine requires a separate wall-power meter. Service metrics
@@ -122,6 +130,27 @@ Calculon publishes CPU package and GPU power to Home Assistant's MQTT broker at
 power sensors, which become unavailable if readings stop. Set the broker login's
 password in the `calculon_mqtt_password` SOPS secret before rebuilding. The MQTT
 connection uses unencrypted LAN traffic.
+
+## TeslaMate
+
+TeslaMate has no built-in authentication. It listens on loopback only and has no
+Caddy or Cloudflare route. After rebuilding Calculon, open an SSH tunnel from
+the machine running your browser:
+
+```bash
+ssh -N -L 127.0.0.1:4000:127.0.0.1:4000 -p 2222 julian@calculon.home
+```
+
+Open <http://localhost:4000> and follow the
+[TeslaMate token guide](https://docs.teslamate.org/docs/installation/tokens) to
+sign in. In **Settings > URLs**, set the Web App URL to `http://localhost:4000`
+and the Dashboards URL to `http://calculon.home/grafana/`. The **TeslaMate**
+dashboards use your existing Grafana login and a read-only database role.
+Grafana users with access to the datasource can read driving and charging data.
+
+The generated `teslamate_env` SOPS secret includes the database password,
+release cookie, and token encryption key. Keep the encryption key with your
+TeslaMate database backups; it is required to decrypt the stored tokens.
 
 ## Required Secrets
 

@@ -31,6 +31,7 @@
     ./freshrss.nix
     ./glance.nix
     ./homebox.nix
+    ./teslamate.nix
     # ./cardmystic-platform.nix
 
     # Monitoring and remote access
