@@ -2,6 +2,7 @@
 {
   imports = [
     ./global
+    ./features/cli/git.nix
   ];
 
   home = {
