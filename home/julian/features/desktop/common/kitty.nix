@@ -1,6 +1,6 @@
 { config, pkgs, ... }:
 let
-  inherit (config.colorscheme) colors;
+  colors = config.colorscheme.palette;
   kitty-xterm = pkgs.writeShellScriptBin "xterm" ''
     ${config.programs.kitty.package}/bin/kitty -1 "$@"
   '';

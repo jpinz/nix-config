@@ -3,12 +3,12 @@
   programs.vscode = {
     enable = true;
     package = pkgs.vscode-fhs;
-    extensions = with pkgs.vscode-extensions; [
+    profiles.default.extensions = with pkgs.vscode-extensions; [
       arcticicestudio.nord-visual-studio-code
       pkief.material-icon-theme
       eamodio.gitlens
     ];
-    userSettings = {
+    profiles.default.userSettings = {
       "editor.fontFamily" = "'CaskaydiaCove NF Mono'";
       "editor.fontLigatures" = true;
       "editor.formatOnPaste" = true;
