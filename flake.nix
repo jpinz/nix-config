@@ -64,6 +64,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Aurora NixOS for Apple Silicon. Don't override its nixpkgs so the kernel,
+    # Mesa and firmware come from Aurora's binary cache.
+    aurora.url = "github:aurora-silicon/nixos-aurora/channel-testing";
+
     hermes-agent.url = "github:NousResearch/hermes-agent";
     teslamate.url = "github:teslamate-org/teslamate/main";
   };
@@ -127,9 +131,36 @@
         ];
         hermes = mkSystem "hermes" "x86_64-linux" [ inputs.hermes-agent.nixosModules.default ];
         julian-desktop = mkSystem "julian-desktop" "x86_64-linux" [ ];
+
+        # Uses Aurora's pinned nixpkgs and module set, mirroring the installer-generated flake.
+        aurora =
+          let
+            inherit (inputs) aurora;
+          in
+          aurora.inputs.nixpkgs.lib.nixosSystem {
+            system = "aarch64-linux";
+            specialArgs = {
+              inherit inputs outputs;
+            };
+            modules = [
+              aurora.inputs.apple-silicon.nixosModules.default
+              aurora.nixosModules.default
+              aurora.nixosModules.image
+              aurora.nixosModules.installed
+              {
+                nixpkgs.overlays = [
+                  aurora.inputs.apple-silicon.overlays.default
+                  aurora.overlays.default
+                ];
+                nix.registry.nixpkgs.flake = aurora.inputs.nixpkgs.lib.mkDefault aurora.inputs.nixpkgs;
+              }
+              ./hosts/aurora
+            ];
+          };
       };
 
       homeConfigurations = {
+        "julian@aurora" = mkHome "julian" "aurora" "aarch64-linux" [ ];
         "julian@calculon" = mkHome "julian" "calculon" "x86_64-linux" [ ];
         "julian@generic" = mkHome "julian" "generic" "x86_64-linux" [ ];
         "julian@hermes" = mkHome "julian" "hermes" "x86_64-linux" [ ];

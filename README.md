@@ -10,6 +10,7 @@ This repository contains my personal NixOS and Home Manager configurations, mana
 This configuration manages several different machines:
 
 - [**calculon**](./hosts/calculon/README.md) - x86_64 NUC running my Media Stack
+- **aurora** - Apple Silicon Mac running [Aurora NixOS](https://github.com/aurora-silicon/nixos-aurora) with GNOME (mirrors the Aurora installer config, uses Aurora's pinned nixpkgs)
 - **julian-desktop** - Main desktop PC with AMD CPU, Nvidia GPU, gaming setup, development tools
 
 ## Structure
