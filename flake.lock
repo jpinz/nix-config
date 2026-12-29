@@ -508,11 +508,11 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1798417952,
-        "narHash": "sha256-HoSNvHxrT3RQ753wTj+SLyFzRiZ5S9fpOebE87y1Qb4=",
+        "lastModified": 1798505878,
+        "narHash": "sha256-sxq3BpTzJ3rnNMbmPU+0wavFuk/3FNMVVvrP2Bs5FWA=",
         "owner": "NousResearch",
         "repo": "hermes-agent",
-        "rev": "006deccb8c463675a64036813de7bcdb1987a29a",
+        "rev": "53a98a24b1dcc070676a59bef8b810dc7a660edc",
         "type": "github"
       },
       "original": {
@@ -760,11 +760,11 @@
     },
     "nixpkgs-stump": {
       "locked": {
-        "lastModified": 1798418546,
-        "narHash": "sha256-E+84Hx0yqSVuHs/wMWOBdIqYp+l5tFV/bkqvhx/Pv3o=",
+        "lastModified": 1798505672,
+        "narHash": "sha256-+Sx5v/3fozt0w87bnGFaDYwD8xWigi1ZJw4JnTPcx2c=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "515c9d90fa034a698b20c54f510c5851c31e5b04",
+        "rev": "4bbf4d8a1ac32d9d1421132a6a3c3c5a21036179",
         "type": "github"
       },
       "original": {
@@ -1026,11 +1026,11 @@
         "treefmt-nix": "treefmt-nix_2"
       },
       "locked": {
-        "lastModified": 1798379815,
-        "narHash": "sha256-urbAJi/gLsJt7kwirrqi8kb/0XPPNVyuXs5qX7lnmS4=",
+        "lastModified": 1798464568,
+        "narHash": "sha256-37m/Xb9Wmc9TaC2uxstgngkVCQ56yWYfVs6Bt3bfHkE=",
         "owner": "teslamate-org",
         "repo": "teslamate",
-        "rev": "24d3d14e0ef9e331bcf024163b528e2055fa158e",
+        "rev": "752c1bca22253dcca3097f9e207fe1ab59a10433",
         "type": "github"
       },
       "original": {
